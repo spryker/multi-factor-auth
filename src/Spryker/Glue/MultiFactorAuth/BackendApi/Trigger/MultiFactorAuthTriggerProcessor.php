@@ -11,6 +11,7 @@ namespace Spryker\Glue\MultiFactorAuth\BackendApi\Trigger;
 
 use Generated\Shared\Transfer\GlueRequestTransfer;
 use Generated\Shared\Transfer\GlueResponseTransfer;
+use Generated\Shared\Transfer\MultiFactorAuthCriteriaTransfer;
 use Generated\Shared\Transfer\MultiFactorAuthTransfer;
 use Generated\Shared\Transfer\RestMultiFactorAuthAttributesTransfer;
 use Spryker\Glue\MultiFactorAuth\BackendApi\ResponseBuilder\MultiFactorAuthResponseBuilderInterface;
@@ -45,7 +46,7 @@ class MultiFactorAuthTriggerProcessor implements MultiFactorAuthTriggerProcessor
         $userCollectionTransfer = $this->userFacade->getUserCollection($this->multiFactorAuthTransferBuilder->createUserCriteriaTransfer([(int)$glueRequestTransfer->getRequestUser()?->getSurrogateIdentifier()]));
         $userTransfer = $userCollectionTransfer->getUsers()->getIterator()->current();
         $multiFactorAuthTypesCollectionTransfer = $this->multiFactorAuthFacade
-            ->getUserMultiFactorAuthTypes($userTransfer);
+            ->getUserMultiFactorAuthTypes((new MultiFactorAuthCriteriaTransfer())->setUser($userTransfer));
 
         foreach ($multiFactorAuthTypesCollectionTransfer->getMultiFactorAuthTypes() as $activatedMultiFactorAuthType) {
             if ($activatedMultiFactorAuthType->getTypeOrFail() !== $multiFactorAuthType) {
@@ -63,11 +64,15 @@ class MultiFactorAuthTriggerProcessor implements MultiFactorAuthTriggerProcessor
     protected function safelySendActivationCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): GlueResponseTransfer
     {
         try {
-            $this->multiFactorAuthFacade->sendUserCode(
+            $multiFactorAuthTransfer = $this->multiFactorAuthFacade->sendUserCode(
                 $multiFactorAuthTransfer->setStatus(MultiFactorAuthConstants::STATUS_ACTIVE),
             );
         } catch (Throwable $e) {
             return $this->multiFactorAuthResponseBuilder->createSendingCodeError();
+        }
+
+        if ($multiFactorAuthTransfer->getIsCodeSendLimitReached() === true) {
+            return $this->multiFactorAuthResponseBuilder->createCodeSendLimitReachedError();
         }
 
         return $this->multiFactorAuthResponseBuilder->createSuccessResponse();

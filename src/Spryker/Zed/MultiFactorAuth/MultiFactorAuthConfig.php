@@ -123,6 +123,14 @@ class MultiFactorAuthConfig extends AbstractBundleConfig
      */
     protected const USER_ATTEMPTS_LIMIT = 3;
 
+    protected const int CUSTOMER_CODE_SEND_LIMIT = 3;
+
+    protected const int CUSTOMER_CODE_SEND_LIMIT_TTL_SECONDS = 900;
+
+    protected const int USER_CODE_SEND_LIMIT = 3;
+
+    protected const int USER_CODE_SEND_LIMIT_TTL_SECONDS = 900;
+
     /**
      * Specification:
      * - Returns the multi-factor authentication code length for customer.
@@ -213,5 +221,58 @@ class MultiFactorAuthConfig extends AbstractBundleConfig
     public function getUserAttemptsLimit(): int
     {
         return static::USER_ATTEMPTS_LIMIT;
+    }
+
+    /**
+     * Specification:
+     * - Returns the maximum number of multi-factor authentication codes sent to one customer in one fixed window.
+     * - Counts every send request, for login and for activation.
+     * - The window starts at the first send request and ends after `getCustomerCodeSendLimitTtl()` seconds.
+     * - Returns `0` when no limit is applied. A negative value also disables the limit.
+     *
+     * @api
+     */
+    public function getCustomerCodeSendLimit(): int
+    {
+        return static::CUSTOMER_CODE_SEND_LIMIT;
+    }
+
+    /**
+     * Specification:
+     * - Returns the length of the customer code send limit window in seconds, counted from the first send request in the window.
+     * - A value below `60` is raised to `60` seconds by `SecurityBlockerClient::incrementAttemptCount()`.
+     *
+     * @api
+     */
+    public function getCustomerCodeSendLimitTtl(): int
+    {
+        return static::CUSTOMER_CODE_SEND_LIMIT_TTL_SECONDS;
+    }
+
+    /**
+     * Specification:
+     * - Returns the maximum number of multi-factor authentication codes sent to one user in one fixed window.
+     * - Applies to Back Office users, Merchant Portal users and agents.
+     * - Counts every send request, for login and for activation.
+     * - The window starts at the first send request and ends after `getUserCodeSendLimitTtl()` seconds.
+     * - Returns `0` when no limit is applied. A negative value also disables the limit.
+     *
+     * @api
+     */
+    public function getUserCodeSendLimit(): int
+    {
+        return static::USER_CODE_SEND_LIMIT;
+    }
+
+    /**
+     * Specification:
+     * - Returns the length of the user code send limit window in seconds, counted from the first send request in the window.
+     * - A value below `60` is raised to `60` seconds by `SecurityBlockerClient::incrementAttemptCount()`.
+     *
+     * @api
+     */
+    public function getUserCodeSendLimitTtl(): int
+    {
+        return static::USER_CODE_SEND_LIMIT_TTL_SECONDS;
     }
 }

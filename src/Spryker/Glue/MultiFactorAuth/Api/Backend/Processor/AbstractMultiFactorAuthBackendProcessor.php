@@ -63,7 +63,7 @@ abstract class AbstractMultiFactorAuthBackendProcessor extends AbstractBackendPr
     protected function sendUserCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): void
     {
         try {
-            $this->multiFactorAuthFacade->sendUserCode(
+            $multiFactorAuthTransfer = $this->multiFactorAuthFacade->sendUserCode(
                 $multiFactorAuthTransfer->setStatus(MultiFactorAuthConstants::STATUS_ACTIVE),
             );
         } catch (Throwable $throwable) {
@@ -79,6 +79,10 @@ abstract class AbstractMultiFactorAuthBackendProcessor extends AbstractBackendPr
             );
 
             throw $this->exceptionFactory->createSendingCodeErrorException($throwable);
+        }
+
+        if ($multiFactorAuthTransfer->getIsCodeSendLimitReached() === true) {
+            throw $this->exceptionFactory->createCodeSendLimitReachedException();
         }
     }
 }

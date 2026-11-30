@@ -56,8 +56,15 @@ interface MultiFactorAuthFacadeInterface
     /**
      * Specification:
      * - Sends a multi-factor authentication code to the customer.
+     * - Requires `MultiFactorAuthTransfer.customer.idCustomer` to be set.
+     * - Counts the send request against `MultiFactorAuthConfig::getCustomerCodeSendLimit()` per customer in a fixed window of `MultiFactorAuthConfig::getCustomerCodeSendLimitTtl()` seconds.
+     * - Sets `MultiFactorAuthTransfer.isCodeSendLimitReached=true` on the given transfer and returns it when the limit is exceeded; does not generate, save or send a code then.
+     * - Sets `MultiFactorAuthTransfer.isCodeSendLimitReached=false` on the given transfer otherwise.
+     * - Throws an exception when the send counter storage is not available; does not send a code then.
      *
      * @api
+     *
+     * @throws \Spryker\Client\SecurityBlocker\Exception\SecurityBlockerException
      */
     public function sendCustomerCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): MultiFactorAuthTransfer;
 
@@ -113,8 +120,15 @@ interface MultiFactorAuthFacadeInterface
     /**
      * Specification:
      * - Sends a multi-factor authentication code to the user.
+     * - Requires `MultiFactorAuthTransfer.user.idUser` to be set.
+     * - Counts the send request against `MultiFactorAuthConfig::getUserCodeSendLimit()` per user in a fixed window of `MultiFactorAuthConfig::getUserCodeSendLimitTtl()` seconds.
+     * - Sets `MultiFactorAuthTransfer.isCodeSendLimitReached=true` on the given transfer and returns it when the limit is exceeded; does not generate, save or send a code then.
+     * - Sets `MultiFactorAuthTransfer.isCodeSendLimitReached=false` on the given transfer otherwise.
+     * - Throws an exception when the send counter storage is not available; does not send a code then.
      *
      * @api
+     *
+     * @throws \Spryker\Client\SecurityBlocker\Exception\SecurityBlockerException
      */
     public function sendUserCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): MultiFactorAuthTransfer;
 

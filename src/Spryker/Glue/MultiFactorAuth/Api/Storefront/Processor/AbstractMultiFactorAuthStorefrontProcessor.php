@@ -20,6 +20,7 @@ use Spryker\Client\MultiFactorAuth\MultiFactorAuthClientInterface;
 use Spryker\Glue\MultiFactorAuth\Api\Storefront\Exception\MultiFactorAuthExceptionFactory;
 use Spryker\Glue\MultiFactorAuth\MultiFactorAuthConfig;
 use Spryker\Shared\MultiFactorAuth\MultiFactorAuthConstants;
+use Throwable;
 
 abstract class AbstractMultiFactorAuthStorefrontProcessor extends AbstractStorefrontProcessor
 {
@@ -55,6 +56,24 @@ abstract class AbstractMultiFactorAuthStorefrontProcessor extends AbstractStoref
         }
 
         return $code;
+    }
+
+    /**
+     * @throws \Spryker\ApiPlatform\Exception\GlueApiException
+     */
+    protected function sendCustomerCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): void
+    {
+        try {
+            $multiFactorAuthTransfer = $this->multiFactorAuthClient->sendCustomerCode(
+                $multiFactorAuthTransfer->setStatus(MultiFactorAuthConstants::STATUS_ACTIVE),
+            );
+        } catch (Throwable) {
+            throw $this->exceptionFactory->createSendingCodeErrorException();
+        }
+
+        if ($multiFactorAuthTransfer->getIsCodeSendLimitReached() === true) {
+            throw $this->exceptionFactory->createCodeSendLimitReachedException();
+        }
     }
 
     protected function getCustomerActiveTypes(CustomerTransfer $customerTransfer): MultiFactorAuthTypesCollectionTransfer

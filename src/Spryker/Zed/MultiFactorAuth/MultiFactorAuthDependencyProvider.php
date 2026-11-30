@@ -101,6 +101,8 @@ class MultiFactorAuthDependencyProvider extends AbstractBundleDependencyProvider
      */
     public const CLIENT_SESSION = 'CLIENT_SESSION';
 
+    public const string CLIENT_SECURITY_BLOCKER = 'CLIENT_SECURITY_BLOCKER';
+
     public function provideBusinessLayerDependencies(Container $container): Container
     {
         $container = parent::provideBusinessLayerDependencies($container);
@@ -110,6 +112,7 @@ class MultiFactorAuthDependencyProvider extends AbstractBundleDependencyProvider
         $container = $this->addUserSendStrategyPlugins($container);
         $container = $this->addUserMultiFactorAuthPlugins($container);
         $container = $this->addMultiFactorAuthPluginExpanderPlugins($container);
+        $container = $this->addSecurityBlockerClient($container);
 
         return $container;
     }
@@ -149,6 +152,15 @@ class MultiFactorAuthDependencyProvider extends AbstractBundleDependencyProvider
             return new MultiFactorAuthToGlossaryFacadeBridge(
                 $container->getLocator()->glossary()->facade(),
             );
+        });
+
+        return $container;
+    }
+
+    protected function addSecurityBlockerClient(Container $container): Container
+    {
+        $container->set(static::CLIENT_SECURITY_BLOCKER, function (Container $container) {
+            return $container->getLocator()->securityBlocker()->client();
         });
 
         return $container;

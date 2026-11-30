@@ -34,6 +34,8 @@ resource:
                       description: 'Invalid access token.'
                   403:
                       description: 'Access denied: missing access token, or `X-MFA-Code` header missing or invalid while another type is already activated.'
+                  429:
+                      description: 'Too many MFA codes requested for this account in the current time window (code 5911). No code is sent; the type stays pending activation and is not active. Retry the activation after the window ends.'
                   503:
                       description: 'The verification code could not be sent, for example because the delivery channel of the type is unavailable. Retry later.'
 

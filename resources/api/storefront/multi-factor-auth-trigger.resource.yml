@@ -26,6 +26,8 @@ resource:
                       description: 'Invalid access token.'
                   403:
                       description: 'Access denied: missing access token.'
+                  429:
+                      description: 'Too many MFA codes requested for this account in the current time window (code 5911).'
                   500:
                       description: 'Failed to send the MFA code (code 5910).'
 

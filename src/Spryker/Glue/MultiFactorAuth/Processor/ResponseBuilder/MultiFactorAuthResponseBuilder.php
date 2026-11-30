@@ -15,6 +15,9 @@ use Spryker\Glue\GlueApplication\Rest\JsonApi\RestResponseInterface;
 use Spryker\Glue\MultiFactorAuth\MultiFactorAuthConfig;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ */
 class MultiFactorAuthResponseBuilder implements MultiFactorAuthResponseBuilderInterface
 {
     public function __construct(
@@ -134,6 +137,19 @@ class MultiFactorAuthResponseBuilder implements MultiFactorAuthResponseBuilderIn
                 ->setCode(MultiFactorAuthConfig::RESPONSE_SENDING_CODE_ERROR)
                 ->setStatus(Response::HTTP_BAD_REQUEST)
                 ->setDetail(MultiFactorAuthConfig::ERROR_MESSAGE_SENDING_CODE_ERROR),
+        );
+
+        return $restResponse;
+    }
+
+    public function createCodeSendLimitReachedError(): RestResponseInterface
+    {
+        $restResponse = $this->restResourceBuilder->createRestResponse();
+        $restResponse->addError(
+            (new RestErrorMessageTransfer())
+                ->setCode(MultiFactorAuthConfig::RESPONSE_SENDING_CODE_LIMIT_REACHED)
+                ->setStatus(Response::HTTP_TOO_MANY_REQUESTS)
+                ->setDetail(MultiFactorAuthConfig::ERROR_MESSAGE_SENDING_CODE_LIMIT_REACHED),
         );
 
         return $restResponse;

@@ -7,12 +7,15 @@
 
 namespace Spryker\Zed\MultiFactorAuth\Business;
 
+use Spryker\Client\SecurityBlocker\SecurityBlockerClientInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
 use Spryker\Zed\MultiFactorAuth\Business\Generator\CodeGenerator;
 use Spryker\Zed\MultiFactorAuth\Business\Generator\CodeGeneratorInterface;
 use Spryker\Zed\MultiFactorAuth\Business\Generator\Provider\CodeGeneratorConfigProviderInterface;
 use Spryker\Zed\MultiFactorAuth\Business\Generator\Provider\Customer\CustomerCodeGeneratorConfigProvider;
 use Spryker\Zed\MultiFactorAuth\Business\Generator\Provider\User\UserCodeGeneratorConfigProvider;
+use Spryker\Zed\MultiFactorAuth\Business\Limiter\CodeSendLimiter;
+use Spryker\Zed\MultiFactorAuth\Business\Limiter\CodeSendLimiterInterface;
 use Spryker\Zed\MultiFactorAuth\Business\Reader\User\UserMultiFactorAuthReader;
 use Spryker\Zed\MultiFactorAuth\Business\Reader\User\UserMultiFactorAuthReaderInterface;
 use Spryker\Zed\MultiFactorAuth\Business\Sender\CodeSenderInterface;
@@ -79,6 +82,7 @@ class MultiFactorAuthBusinessFactory extends AbstractBusinessFactory
             $this->getEntityManager(),
             $this->createCustomerCodeGenerator(),
             $this->getCustomerSendStrategyPlugins(),
+            $this->createCodeSendLimiter(),
         );
     }
 
@@ -88,7 +92,21 @@ class MultiFactorAuthBusinessFactory extends AbstractBusinessFactory
             $this->getEntityManager(),
             $this->createUserCodeGenerator(),
             $this->getUserSendStrategyPlugins(),
+            $this->createCodeSendLimiter(),
         );
+    }
+
+    public function createCodeSendLimiter(): CodeSendLimiterInterface
+    {
+        return new CodeSendLimiter(
+            $this->getSecurityBlockerClient(),
+            $this->getConfig(),
+        );
+    }
+
+    public function getSecurityBlockerClient(): SecurityBlockerClientInterface
+    {
+        return $this->getProvidedDependency(MultiFactorAuthDependencyProvider::CLIENT_SECURITY_BLOCKER);
     }
 
     public function createCustomerCodeGenerator(): CodeGeneratorInterface

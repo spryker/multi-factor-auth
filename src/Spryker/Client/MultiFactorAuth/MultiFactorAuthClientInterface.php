@@ -29,6 +29,7 @@ interface MultiFactorAuthClientInterface
     /**
      * Specification:
      * - Makes Zed request.
+     * - Returns `MultiFactorAuthTransfer.isCodeSendLimitReached=true` and does nothing from below when the Customer exceeded the customer code send limit of the Zed `MultiFactorAuthConfig`.
      * - Generates a new multi-factor authentication code for the provided Customer.
      * - Saves it in the `spy_customer_multi_factor_auth_codes` table.
      * - Sends the generated code to the Customer based on the provided multi-factor authentication method.
@@ -89,6 +90,7 @@ interface MultiFactorAuthClientInterface
     /**
      * Specification:
      * - Makes Zed request.
+     * - Returns `MultiFactorAuthTransfer.isCodeSendLimitReached=true` and does not generate, save or send a code when the Agent exceeded the user code send limit of the Zed `MultiFactorAuthConfig`.
      * - Generates a new multi-factor authentication code for the provided Agent.
      * - Saves it in the `spy_user_multi_factor_auth_codes` table.
      * - Sends the generated code to the user based on the provided multi-factor authentication method.

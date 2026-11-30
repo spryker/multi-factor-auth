@@ -31,5 +31,7 @@ interface MultiFactorAuthResponseBuilderInterface
 
     public function createSendingCodeError(): GlueResponseTransfer;
 
+    public function createCodeSendLimitReachedError(): GlueResponseTransfer;
+
     public function createSuccessResponse(): GlueResponseTransfer;
 }

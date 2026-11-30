@@ -26,6 +26,8 @@ resource:
                       description: 'Invalid access token.'
                   403:
                       description: 'Access denied: missing access token, or the token belongs neither to a Back Office user nor to a merchant user.'
+                  429:
+                      description: 'Too many MFA codes requested for this account in the current time window (code 5911).'
                   503:
                       description: 'The MFA code could not be sent, for example because the delivery channel of the type is unavailable. Retry later.'
 

@@ -66,6 +66,7 @@ class AgentUserEmailMultiFactorAuthPlugin extends AbstractPlugin implements Mult
     /**
      * {@inheritDoc}
      * - Generates the multi-factor authentication code for the agent user.
+     * - Sets `MultiFactorAuthTransfer.isCodeSendLimitReached` on the given transfer from the Zed response.
      * - Sends the multi-factor authentication code to the agent's user email.
      *
      * @api
@@ -76,6 +77,8 @@ class AgentUserEmailMultiFactorAuthPlugin extends AbstractPlugin implements Mult
      */
     public function sendCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): void
     {
-        $this->getClient()->sendAgentCode($multiFactorAuthTransfer);
+        $multiFactorAuthTransfer->setIsCodeSendLimitReached(
+            $this->getClient()->sendAgentCode($multiFactorAuthTransfer)->getIsCodeSendLimitReached(),
+        );
     }
 }

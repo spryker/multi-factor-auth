@@ -16,7 +16,6 @@ use Spryker\Client\MultiFactorAuth\MultiFactorAuthClientInterface;
 use Spryker\Glue\MultiFactorAuth\Api\Storefront\Exception\MultiFactorAuthExceptionFactory;
 use Spryker\Service\Container\Attributes\Plugins;
 use Spryker\Shared\MultiFactorAuth\MultiFactorAuthConstants;
-use Throwable;
 
 class MultiFactorAuthTypeActivateStorefrontProcessor extends AbstractMultiFactorAuthStorefrontProcessor
 {
@@ -72,13 +71,7 @@ class MultiFactorAuthTypeActivateStorefrontProcessor extends AbstractMultiFactor
 
         $this->multiFactorAuthClient->activateCustomerMultiFactorAuth($multiFactorAuthTransfer);
 
-        try {
-            $this->multiFactorAuthClient->sendCustomerCode(
-                $multiFactorAuthTransfer->setStatus(MultiFactorAuthConstants::STATUS_ACTIVE),
-            );
-        } catch (Throwable) {
-            throw $this->exceptionFactory->createSendingCodeErrorException();
-        }
+        $this->sendCustomerCode($multiFactorAuthTransfer);
 
         return null;
     }

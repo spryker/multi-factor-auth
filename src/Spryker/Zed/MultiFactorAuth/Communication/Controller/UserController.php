@@ -11,6 +11,7 @@ use Generated\Shared\Transfer\MultiFactorAuthCodeTransfer;
 use Generated\Shared\Transfer\MultiFactorAuthTransfer;
 use Generated\Shared\Transfer\MultiFactorAuthValidationResponseTransfer;
 use Generated\Shared\Transfer\UserTransfer;
+use Spryker\Shared\MultiFactorAuth\Exception\CodeSendLimitReachedException;
 use Spryker\Shared\MultiFactorAuth\MultiFactorAuthConstants;
 use Spryker\Zed\Kernel\Communication\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -76,6 +77,8 @@ class UserController extends AbstractController
      * @var string
      */
     protected const MESSAGE_SENDING_CODE_ERROR = 'Something went wrong while sending your code. Please try again later or contact the system administrator.';
+
+    protected const string MESSAGE_CODE_SEND_LIMIT_REACHED_ERROR = 'Too many verification codes were requested. Please try again later.';
 
     /**
      * @var string
@@ -159,6 +162,11 @@ class UserController extends AbstractController
                 $this->sendUserCode($multiFactorAuthType, $userTransfer, $request);
 
                 return $this->renderView($this->getSendCodeTwigTemplate(), ['form' => $codeValidationForm->createView()]);
+            } catch (CodeSendLimitReachedException) {
+                return $this->renderView($this->getSendCodeTwigTemplate(), [
+                    'form' => $codeValidationForm->createView(),
+                    'errorMessage' => static::MESSAGE_CODE_SEND_LIMIT_REACHED_ERROR,
+                ]);
             } catch (Throwable $e) {
                 return $this->renderView($this->getSendCodeTwigTemplate(), [
                     'form' => $codeValidationForm->createView(),
@@ -191,6 +199,18 @@ class UserController extends AbstractController
                 ->setType($multiFactorAuthType);
 
             $plugin->sendCode($multiFactorAuthTransfer);
+
+            $this->assertCodeSendLimitNotReached($multiFactorAuthTransfer);
+        }
+    }
+
+    /**
+     * @throws \Spryker\Shared\MultiFactorAuth\Exception\CodeSendLimitReachedException
+     */
+    protected function assertCodeSendLimitNotReached(MultiFactorAuthTransfer $multiFactorAuthTransfer): void
+    {
+        if ($multiFactorAuthTransfer->getIsCodeSendLimitReached() === true) {
+            throw new CodeSendLimitReachedException();
         }
     }
 

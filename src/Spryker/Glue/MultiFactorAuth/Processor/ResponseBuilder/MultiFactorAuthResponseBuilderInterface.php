@@ -31,5 +31,7 @@ interface MultiFactorAuthResponseBuilderInterface
 
     public function createSendingCodeError(): RestResponseInterface;
 
+    public function createCodeSendLimitReachedError(): RestResponseInterface;
+
     public function createSuccessResponse(): RestResponseInterface;
 }

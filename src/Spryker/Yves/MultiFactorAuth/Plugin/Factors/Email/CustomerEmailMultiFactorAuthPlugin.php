@@ -66,6 +66,7 @@ class CustomerEmailMultiFactorAuthPlugin extends AbstractPlugin implements Multi
     /**
      * {@inheritDoc}
      * - Generates the multi-factor authentication code for the customer.
+     * - Sets `MultiFactorAuthTransfer.isCodeSendLimitReached` on the given transfer from the Zed response.
      * - Sends the multi-factor authentication code to the customer's email.
      *
      * @api
@@ -76,6 +77,8 @@ class CustomerEmailMultiFactorAuthPlugin extends AbstractPlugin implements Multi
      */
     public function sendCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): void
     {
-        $this->getClient()->sendCustomerCode($multiFactorAuthTransfer);
+        $multiFactorAuthTransfer->setIsCodeSendLimitReached(
+            $this->getClient()->sendCustomerCode($multiFactorAuthTransfer)->getIsCodeSendLimitReached(),
+        );
     }
 }

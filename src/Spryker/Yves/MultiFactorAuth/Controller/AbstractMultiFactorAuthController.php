@@ -10,6 +10,7 @@ namespace Spryker\Yves\MultiFactorAuth\Controller;
 use Generated\Shared\Transfer\MultiFactorAuthTransfer;
 use Generated\Shared\Transfer\MultiFactorAuthValidationResponseTransfer;
 use Spryker\Shared\Kernel\Transfer\AbstractTransfer;
+use Spryker\Shared\MultiFactorAuth\Exception\CodeSendLimitReachedException;
 use Spryker\Shared\MultiFactorAuth\MultiFactorAuthConstants;
 use Spryker\Yves\Kernel\Controller\AbstractController;
 use Spryker\Yves\Kernel\View\View;
@@ -67,6 +68,8 @@ abstract class AbstractMultiFactorAuthController extends AbstractController
      * @var string
      */
     protected const MESSAGE_SENDING_CODE_ERROR = 'multi_factor_auth.send_code.error';
+
+    protected const string MESSAGE_CODE_SEND_LIMIT_REACHED_ERROR = 'multi_factor_auth.send_code.error.limit_reached';
 
     /**
      * @var string
@@ -137,6 +140,11 @@ abstract class AbstractMultiFactorAuthController extends AbstractController
                 $this->sendCode($multiFactorAuthType, $identityTransfer, $request);
 
                 return $this->view(['form' => $codeValidationForm->createView()], [], $this->getCodeValidationFormTemplate());
+            } catch (CodeSendLimitReachedException) {
+                return $this->view([
+                    'form' => $codeValidationForm->addError(new FormError(static::MESSAGE_CODE_SEND_LIMIT_REACHED_ERROR))
+                        ->createView(),
+                ], [], $this->getCodeValidationFormTemplate());
             } catch (Throwable $e) {
                 return $this->view([
                     'form' => $codeValidationForm->addError(new FormError(static::MESSAGE_SENDING_CODE_ERROR))
@@ -263,6 +271,16 @@ abstract class AbstractMultiFactorAuthController extends AbstractController
     protected function getParameterFromRequest(Request $request, string $parameter, ?string $formName = null): mixed
     {
         return $this->getFactory()->createRequestReader()->get($request, $parameter, $formName);
+    }
+
+    /**
+     * @throws \Spryker\Shared\MultiFactorAuth\Exception\CodeSendLimitReachedException
+     */
+    protected function assertCodeSendLimitNotReached(MultiFactorAuthTransfer $multiFactorAuthTransfer): void
+    {
+        if ($multiFactorAuthTransfer->getIsCodeSendLimitReached() === true) {
+            throw new CodeSendLimitReachedException();
+        }
     }
 
     protected function regenerateSession(Request $request): void

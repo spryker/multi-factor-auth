@@ -64,11 +64,15 @@ class MultiFactorAuthTriggerProcessor implements MultiFactorAuthTriggerProcessor
     protected function safelySendActivationCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): GlueResponseTransfer
     {
         try {
-            $this->multiFactorAuthClient->sendCustomerCode(
+            $multiFactorAuthTransfer = $this->multiFactorAuthClient->sendCustomerCode(
                 $multiFactorAuthTransfer->setStatus(MultiFactorAuthConstants::STATUS_ACTIVE),
             );
         } catch (Throwable $e) {
             return $this->multiFactorAuthResponseBuilder->createSendingCodeError();
+        }
+
+        if ($multiFactorAuthTransfer->getIsCodeSendLimitReached() === true) {
+            return $this->multiFactorAuthResponseBuilder->createCodeSendLimitReachedError();
         }
 
         return $this->multiFactorAuthResponseBuilder->createSuccessResponse();

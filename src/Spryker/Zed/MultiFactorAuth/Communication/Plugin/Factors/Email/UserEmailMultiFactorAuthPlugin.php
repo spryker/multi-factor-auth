@@ -77,6 +77,8 @@ class UserEmailMultiFactorAuthPlugin extends AbstractPlugin implements MultiFact
      */
     public function sendCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): void
     {
-        $this->getFacade()->sendUserCode($multiFactorAuthTransfer);
+        $multiFactorAuthTransfer->setIsCodeSendLimitReached(
+            $this->getFacade()->sendUserCode($multiFactorAuthTransfer)->getIsCodeSendLimitReached(),
+        );
     }
 }

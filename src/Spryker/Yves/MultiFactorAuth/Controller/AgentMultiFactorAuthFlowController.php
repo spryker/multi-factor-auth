@@ -82,6 +82,8 @@ class AgentMultiFactorAuthFlowController extends AbstractMultiFactorAuthControll
                 ->setType($multiFactorAuthType);
 
             $plugin->sendCode($multiFactorAuthTransfer);
+
+            $this->assertCodeSendLimitNotReached($multiFactorAuthTransfer);
         }
     }
 

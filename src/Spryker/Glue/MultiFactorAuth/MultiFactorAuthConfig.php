@@ -248,6 +248,10 @@ class MultiFactorAuthConfig extends AbstractBundleConfig
      */
     public const string ERROR_MESSAGE_MULTI_FACTOR_AUTH_TYPE_NOT_FOUND_FOR_USER = 'Multi-factor authentication type is not found for the current user.';
 
+    public const string RESPONSE_SENDING_CODE_LIMIT_REACHED = '5911';
+
+    public const string ERROR_MESSAGE_SENDING_CODE_LIMIT_REACHED = 'Too many verification codes were requested. Please try again later.';
+
     /**
      * Specification:
      * - Returns a list of enabled resources for the multi-factor authentication in the following format:

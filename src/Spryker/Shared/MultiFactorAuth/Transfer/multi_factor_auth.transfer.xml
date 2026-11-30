@@ -30,6 +30,7 @@
         <property name="type" type="string"/>
         <property name="contact" type="string"/>
         <property name="multiFactorAuthCode" type="MultiFactorAuthCode"/>
+        <property name="isCodeSendLimitReached" type="bool"/>
     </transfer>
 
     <transfer name="MultiFactorAuthTypesCollection" strict="true">
@@ -187,5 +188,15 @@
 
     <transfer name="GlueRequestCustomer">
         <property name="surrogateIdentifier" type="int"/>
+    </transfer>
+
+    <transfer name="SecurityCheckAttemptContext" strict="true">
+        <property name="type" type="string"/>
+        <property name="identifier" type="string"/>
+        <property name="ttl" type="int"/>
+    </transfer>
+
+    <transfer name="SecurityCheckAttemptResponse" strict="true">
+        <property name="numberOfAttempts" type="int"/>
     </transfer>
 </transfers>

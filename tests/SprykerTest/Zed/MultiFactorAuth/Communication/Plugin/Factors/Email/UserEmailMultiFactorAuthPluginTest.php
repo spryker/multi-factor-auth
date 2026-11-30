@@ -107,4 +107,36 @@ class UserEmailMultiFactorAuthPluginTest extends Unit
         // Act
         $this->userEmailMultiFactorAuthPlugin->sendCode($multiFactorAuthTransfer);
     }
+
+    /**
+     * The plugin interface returns void, so the Back Office and Merchant Portal controllers read the facade result from the transfer they passed in.
+     * The facade returns a new instance and the given transfer starts with the opposite value, so the test fails when the plugin does not copy the result.
+     *
+     * @dataProvider provideCodeSendLimitResults
+     */
+    public function testSendCodeCopiesTheCodeSendLimitResultOfTheFacadeToTheGivenTransfer(bool $isCodeSendLimitReached): void
+    {
+        // Arrange
+        $multiFactorAuthTransfer = $this->tester->createMultiFactorAuthTransfer($this->tester::TYPE_EMAIL)->setIsCodeSendLimitReached(!$isCodeSendLimitReached);
+        $facadeMock = $this->createMock(MultiFactorAuthFacade::class);
+        $facadeMock->method('sendUserCode')->willReturn((new MultiFactorAuthTransfer())->setIsCodeSendLimitReached($isCodeSendLimitReached));
+        $this->userEmailMultiFactorAuthPlugin->setFacade($facadeMock);
+
+        // Act
+        $this->userEmailMultiFactorAuthPlugin->sendCode($multiFactorAuthTransfer);
+
+        // Assert
+        $this->assertSame($isCodeSendLimitReached, $multiFactorAuthTransfer->getIsCodeSendLimitReached());
+    }
+
+    /**
+     * @return array<string, array<bool>>
+     */
+    public function provideCodeSendLimitResults(): array
+    {
+        return [
+            'limit reached' => [true],
+            'limit not reached' => [false],
+        ];
+    }
 }

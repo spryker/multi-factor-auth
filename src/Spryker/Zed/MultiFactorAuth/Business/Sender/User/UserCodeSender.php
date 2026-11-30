@@ -9,6 +9,7 @@ namespace Spryker\Zed\MultiFactorAuth\Business\Sender\User;
 
 use Generated\Shared\Transfer\MultiFactorAuthTransfer;
 use Spryker\Zed\MultiFactorAuth\Business\Generator\CodeGeneratorInterface;
+use Spryker\Zed\MultiFactorAuth\Business\Limiter\CodeSendLimiterInterface;
 use Spryker\Zed\MultiFactorAuth\Business\Sender\CodeSenderInterface;
 use Spryker\Zed\MultiFactorAuth\Persistence\MultiFactorAuthEntityManagerInterface;
 
@@ -20,12 +21,19 @@ class UserCodeSender implements CodeSenderInterface
     public function __construct(
         protected MultiFactorAuthEntityManagerInterface $entityManager,
         protected CodeGeneratorInterface $codeGenerator,
-        protected array $sendStrategies
+        protected array $sendStrategies,
+        protected CodeSendLimiterInterface $codeSendLimiter
     ) {
     }
 
     public function sendCode(MultiFactorAuthTransfer $multiFactorAuthTransfer): MultiFactorAuthTransfer
     {
+        if (!$this->codeSendLimiter->reserveUserCodeSend($multiFactorAuthTransfer->getUserOrFail()->getIdUserOrFail())) {
+            return $multiFactorAuthTransfer->setIsCodeSendLimitReached(true);
+        }
+
+        $multiFactorAuthTransfer->setIsCodeSendLimitReached(false);
+
         $multiFactorAuthTransfer = $this->codeGenerator->generateCode($multiFactorAuthTransfer);
 
         $this->entityManager->saveUserCode($multiFactorAuthTransfer);

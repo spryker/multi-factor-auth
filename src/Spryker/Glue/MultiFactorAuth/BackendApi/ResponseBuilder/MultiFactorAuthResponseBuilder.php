@@ -14,6 +14,9 @@ use Generated\Shared\Transfer\GlueResponseTransfer;
 use Spryker\Glue\MultiFactorAuth\MultiFactorAuthConfig;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ */
 class MultiFactorAuthResponseBuilder implements MultiFactorAuthResponseBuilderInterface
 {
     public function createNoUserIdentifierErrorResponse(): GlueResponseTransfer
@@ -120,6 +123,18 @@ class MultiFactorAuthResponseBuilder implements MultiFactorAuthResponseBuilderIn
             ->setCode(MultiFactorAuthConfig::RESPONSE_SENDING_CODE_ERROR)
             ->setStatus(Response::HTTP_BAD_REQUEST)
             ->setMessage(MultiFactorAuthConfig::ERROR_MESSAGE_SENDING_CODE_ERROR);
+
+        return $glueResponseTransfer->addError($glueErrorTransfer);
+    }
+
+    public function createCodeSendLimitReachedError(): GlueResponseTransfer
+    {
+        $glueResponseTransfer = (new GlueResponseTransfer())
+            ->setHttpStatus(Response::HTTP_TOO_MANY_REQUESTS);
+        $glueErrorTransfer = (new GlueErrorTransfer())
+            ->setCode(MultiFactorAuthConfig::RESPONSE_SENDING_CODE_LIMIT_REACHED)
+            ->setStatus(Response::HTTP_TOO_MANY_REQUESTS)
+            ->setMessage(MultiFactorAuthConfig::ERROR_MESSAGE_SENDING_CODE_LIMIT_REACHED);
 
         return $glueResponseTransfer->addError($glueErrorTransfer);
     }

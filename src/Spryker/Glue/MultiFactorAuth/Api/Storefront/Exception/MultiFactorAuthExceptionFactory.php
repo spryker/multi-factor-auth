@@ -77,4 +77,13 @@ class MultiFactorAuthExceptionFactory
             MultiFactorAuthConfig::ERROR_MESSAGE_SENDING_CODE_ERROR,
         );
     }
+
+    public function createCodeSendLimitReachedException(): GlueApiException
+    {
+        return new GlueApiException(
+            Response::HTTP_TOO_MANY_REQUESTS,
+            MultiFactorAuthConfig::RESPONSE_SENDING_CODE_LIMIT_REACHED,
+            MultiFactorAuthConfig::ERROR_MESSAGE_SENDING_CODE_LIMIT_REACHED,
+        );
+    }
 }
