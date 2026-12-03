@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import Component from 'ShopUi/models/component';
 import MainPopup, { EVENT_POPUP_CLOSED, EVENT_CLOSE_POPUP } from 'ShopUi/components/molecules/main-popup/main-popup';
 import AjaxProvider from 'ShopUi/components/molecules/ajax-provider/ajax-provider';
@@ -17,6 +18,7 @@ export default class MultiFactorAuthenticationHandler extends Component {
     protected form: HTMLFormElement;
     protected abortController: AbortController;
     protected boundInterceptForm: EventListener;
+    protected isCsrfTokenStale = false;
 
     protected readonly CONTENT_SELECTOR = '.multi-factor-authentication-content';
     protected readonly CLOSE_POPUP_ATTR = 'data-close-popup';
@@ -24,6 +26,7 @@ export default class MultiFactorAuthenticationHandler extends Component {
     protected readonly SUCCESS_ATTR = 'data-success';
     protected readonly SINGLE_CLICK_BTN = 'button[data-init-single-click]';
     protected readonly JS_MULTI_FACTOR_AUTHENTICATION_HANDLER_FIELD = '[multi_factor_auth_enabled]';
+    protected readonly CSRF_TOKEN_SELECTOR = 'input[name$="[_token]"]';
 
     protected init(): void {
         this.popup = <MainPopup>this.getElementsByClassName(`${this.jsName}__popup`)[0];
@@ -57,6 +60,11 @@ export default class MultiFactorAuthenticationHandler extends Component {
         if (!this.isLoginFlow) {
             await this.initialRequest();
             return;
+        }
+
+        if (this.isCsrfTokenStale) {
+            await this.refreshCsrfToken();
+            this.isCsrfTokenStale = false;
         }
 
         const responseData = await this.isRequireAdditionalAuth();
@@ -147,6 +155,31 @@ export default class MultiFactorAuthenticationHandler extends Component {
         this.abortController.abort();
 
         this.abortController = new AbortController();
+        this.isCsrfTokenStale = this.isLoginFlow;
+    }
+
+    protected async refreshCsrfToken(): Promise<void> {
+        const tokenInput = this.form.querySelector<HTMLInputElement>(this.CSRF_TOKEN_SELECTOR);
+
+        if (!tokenInput) {
+            return;
+        }
+
+        try {
+            const response = await fetch(window.location.href, { credentials: 'same-origin' });
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const freshTokenInput = page.querySelector<HTMLInputElement>(`input[name="${tokenInput.name}"]`);
+
+            if (!freshTokenInput) {
+                logError('The page returned no CSRF token, the next login attempt will fail.');
+
+                return;
+            }
+
+            tokenInput.value = freshTokenInput.value;
+        } catch (error) {
+            logError('Error refreshing the login CSRF token:', error);
+        }
     }
 
     protected enableSingleClickButton(): void {

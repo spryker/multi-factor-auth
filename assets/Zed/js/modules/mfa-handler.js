@@ -12,6 +12,7 @@ export class MfaHandler {
             modalIdAttribute: 'data-modal-id',
             isLogin: 'data-is-login',
             submitSelector: '.safe-submit',
+            csrfTokenSelector: 'input[name$="[_token]"]',
         };
     }
 
@@ -32,6 +33,7 @@ export class MfaHandler {
                 isLogin: mfaHandler.getAttribute(this.options.isLogin) === 'true',
                 isLoginSubmitted: false,
                 isPageLeaving: false,
+                isCsrfTokenStale: false,
             };
 
             if (!data.url || !data.form) {
@@ -70,6 +72,11 @@ export class MfaHandler {
         data.isLoginSubmitted = true;
 
         try {
+            if (data.isCsrfTokenStale) {
+                await this.refreshCsrfToken(data);
+                data.isCsrfTokenStale = false;
+            }
+
             await this.processLogin(data);
         } catch (error) {
             data.isLoginSubmitted = false;
@@ -151,7 +158,7 @@ export class MfaHandler {
             return result;
         } catch (error) {
             console.error('Server error:', error);
-            this.closePopupOnError();
+            this.closePopupOnError(data);
         }
 
         return false;
@@ -171,7 +178,7 @@ export class MfaHandler {
             this.onSuccess(html, data);
         } catch (error) {
             console.error('Error:', error);
-            this.closePopupOnError();
+            this.closePopupOnError(data);
         }
     }
 
@@ -183,8 +190,35 @@ export class MfaHandler {
             submitButton.classList.remove('disabled');
         }
 
-        if (!data.isPageLeaving) {
-            data.isLoginSubmitted = false;
+        if (data.isPageLeaving) {
+            return;
+        }
+
+        data.isLoginSubmitted = false;
+        data.isCsrfTokenStale = data.isLogin;
+    }
+
+    async refreshCsrfToken(data) {
+        const tokenInput = data.form.querySelector(this.options.csrfTokenSelector);
+
+        if (!tokenInput) {
+            return;
+        }
+
+        try {
+            const response = await fetch(window.location.href, { credentials: 'same-origin' });
+            const loginPage = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const freshTokenInput = loginPage.querySelector(`input[name="${tokenInput.name}"]`);
+
+            if (!freshTokenInput) {
+                console.error('MFA: the login page returned no CSRF token, the next login attempt will fail.');
+
+                return;
+            }
+
+            tokenInput.value = freshTokenInput.value;
+        } catch (error) {
+            console.error('MFA: refreshing the login CSRF token failed.', error);
         }
     }
 
